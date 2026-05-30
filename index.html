@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pershapgram - Connect & Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4a6755;      /* प्रीमियम डीप ग्रीन/टीक */
+    --accent: #d4a017;       /* रॉयल गोल्ड */
+    --bg-light: #f4f6f5;     /* सॉफ्ट बैकग्राउंड */
+    --card-bg: #ffffff;
+    --text-main: #2c3e50;
+    --text-muted: #7f8c8d;
+    --border: #e2e8f0;
+    --shadow: 0 4px 15px rgba(0,0,0,0.05);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+  body { background-color: var(--bg-light); color: var(--text-main); padding-top: 70px; padding-bottom: 60px; }
+
+  /* ===== TOP HEADER ===== */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; height: 70px;
+    background: var(--card-bg); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%; z-index: 1000; box-shadow: var(--shadow);
+  }
+  .logo { font-size: 1.6rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  
+  .search-bar { flex: 0 1 400px; margin: 0 20px; position: relative; }
+  .search-bar input {
+    width: 100%; padding: 10px 15px; border-radius: 20px;
+    border: 1px solid var(--border); background: var(--bg-light); outline: none;
+  }
+
+  /* ===== MAIN CONTAINER (3 COLUMN LAYOUT) ===== */
+  .main-container { display: flex; max-width: 1200px; margin: 20px auto; padding: 0 20px; gap: 20px; }
+  
+  /* Left Sidebar - Navigation */
+  .sidebar { flex: 1; max-width: 240px; position: sticky; top: 90px; height: calc(100vh - 110px); }
+  .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 15px; padding: 12px 18px;
+    border-radius: 12px; cursor: pointer; font-weight: 500; color: var(--text-main);
+    transition: all 0.3s;
+  }
+  .nav-item:hover, .nav-item.active { background: var(--primary); color: white; }
+
+  /* Center Content - Feed & Shop Switcher */
+  .feed-section { flex: 2; display: flex; flex-direction: column; gap: 20px; }
+  
+  /* Tabs for Social vs Shop */
+  .view-tabs { display: flex; background: var(--card-bg); border-radius: 12px; padding: 6px; box-shadow: var(--shadow); }
+  .tab-btn {
+    flex: 1; padding: 10px; border: none; background: transparent;
+    font-weight: 600; cursor: pointer; border-radius: 8px; color: var(--text-muted);
+    transition: all 0.3s;
+  }
+  .tab-btn.active { background: var(--primary); color: white; }
+
+  /* Create Post Card */
+  .create-post { background: var(--card-bg); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+  .create-post-top { display: flex; gap: 15px; margin-bottom: 15px; }
+  .avatar { width: 45px; height: 45px; background: #ddd; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .create-post textarea {
+    width: 100%; border: none; resize: none; outline: none; font-size: 1rem; padding-top: 10px;
+  }
+  .create-post-actions {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border); padding-top: 15px;
+  }
+  .attach-btn { display: flex; align-items: center; gap: 8px; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; }
+  .post-btn { background: var(--primary); color: white; border: none; padding: 8px 20px; border-radius: 20px; font-weight: 600; cursor: pointer; }
+
+  /* Social Feed Post Card */
+  .post-card { background: var(--card-bg); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 15px; }
+  .post-header { display: flex; align-items: center; gap: 12px; }
+  .user-info .username { font-weight: 600; }
+  .user-info .time { font-size: 0.75rem; color: var(--text-muted); }
+  .post-content { font-size: 0.95rem; line-height: 1.5; }
+  .post-media { width: 100%; max-height: 350px; background: #eaeaea; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 3rem; overflow: hidden; }
+  .post-actions { display: flex; gap: 20px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .action-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 500; }
+  .action-btn:hover { color: var(--primary); }
+
+  /* Shopping Grid */
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; display: none; }
+  .product-card { background: var(--card-bg); border-radius: 16px; padding: 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; position: relative; }
+  .product-img { width: 100%; height: 150px; background: #f0f0f0; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+  .product-title { font-weight: 600; font-size: 0.95rem; }
+  .product-price { color: var(--accent); font-weight: 700; font-size: 1.1rem; }
+  .buy-btn { background: var(--primary); color: white; border: none; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 500; }
+
+  /* Right Sidebar - Chat Demo */
+  .right-sidebar { flex: 1; max-width: 280px; background: var(--card-bg); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); height: fit-content; position: sticky; top: 90px; }
+  .sidebar-title { font-weight: 600; margin-bottom: 15px; font-size: 1.05rem; display: flex; justify-content: space-between; }
+  .online-list { display: flex; flex-direction: column; gap: 12px; list-style: none; }
+  .online-user { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 5px; border-radius: 8px; }
+  .online-user:hover { background: var(--bg-light); }
+  .status-dot { width: 10px; height: 10px; background: #2ecc71; border-radius: 50%; margin-left: auto; }
+
+  /* ===== MOBILE BOTTOM NAV ===== */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 60px; background: var(--card-bg); border-top: 1px solid var(--border); display: none; justify-content: space-around; align-items: center; z-index: 1000; }
+  .bottom-item { background: none; border: none; font-size: 1.4rem; color: var(--text-muted); cursor: pointer; }
+  .bottom-item.active { color: var(--primary); }
+
+  /* Responsive Design */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .right-sidebar { display: none; }
+    .bottom-nav { display: flex; }
+    .main-container { padding-bottom: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo">Pershap<span>gram</span></a>
+  <div class="search-bar">
+    <input type="text" placeholder="खोजें (Search दोस्त या प्रोडक्ट्स)...">
+  </div>
+  <div style="display: flex; gap: 15px; align-items: center;">
+    <div class="avatar" style="width: 38px; height: 38px; background: var(--primary); color: white; font-weight: 600;">A</div>
+  </div>
+</header>
+
+<div class="main-container">
+  
+  <aside class="sidebar">
+    <ul class="nav-menu">
+      <li class="nav-item active" onclick="switchMainTab('social')">🏠 होम फीड</li>
+      <li class="nav-item" onclick="switchMainTab('shop')">🛒 ऑनलाइन शॉप</li>
+      <li class="nav-item">💬 मैसेजेस</li>
+      <li class="nav-item">📺 रील्स / वीडियो</li>
+      <li class="nav-item">⚙️ सेटिंग्स</li>
+    </ul>
+  </aside>
+
+  <main class="feed-section">
+    
+    <div class="view-tabs">
+      <button class="tab-btn active" id="socialTabBtn" onclick="switchMainTab('social')">Social Feed</button>
+      <button class="tab-btn" id="shopTabBtn" onclick="switchMainTab('shop')">Shopping Mart</button>
+    </div>
+
+    <div class="create-post" id="createPostBox">
+      <div class="create-post-top">
+        <div class="avatar">✍️</div>
+        <textarea id="postInput" rows="2" placeholder="आज आपके दिमाग में क्या चल रहा है?"></textarea>
+      </div>
+      <div class="create-post-actions">
+        <div style="display: flex; gap: 15px;">
+          <span class="attach-btn">🖼️ फोटो</span>
+          <span class="attach-btn">🎥 वीडियो</span>
+        </div>
+        <button class="post-btn" onclick="addNewPost()">शेयर करें</button>
+      </div>
+    </div>
+
+    <div id="socialFeed" class="feed-section" style="gap: 20px;">
+      <div class="post-card">
+        <div class="post-header">
+          <div class="avatar" style="background: #e67e22; color: white;">R</div>
+          <div class="user-info">
+            <div class="username">राहुल शर्मा</div>
+            <div class="time">10 मिनट पहले</div>
+          </div>
+        </div>
+        <div class="post-content">आज शाम का मौसम बहुत ही शानदार है! चाय के साथ क्रिकेट मैच देखने का मज़ा ही कुछ और है। ☕🏏</div>
+        <div class="post-media">🌅</div>
+        <div class="post-actions">
+          <button class="action-btn" onclick="toggleLike(this)">❤️ <span>24</span> लाइक्स</button>
+          <button class="action-btn">💬 5 कमेंट्स</button>
+          <button class="action-btn">🔄 शेयर</button>
+        </div>
+      </div>
+
+      <div class="post-card">
+        <div class="post-header">
+          <div class="avatar" style="background: #9b59b6; color: white;">A</div>
+          <div class="user-info">
+            <div class="username">अमित यादव</div>
+            <div class="time">2 घंटे पहले</div>
+          </div>
+        </div>
+        <div class="post-content">दोस्तों, मैंने इस नए प्लेटफॉर्म से एक प्रीमियम हेडफ़ोन मंगाया, डिलीवरी सिर्फ 2 दिन में हो गई! क्वालिटी लाजवाब है। नीचे शॉपिंग टैब में आप भी देख सकते हैं। 👇</div>
+        <div class="post-media" style="background: #ced6e0;">🎧</div>
+        <div class="post-actions">
+          <button class="action-btn" onclick="toggleLike(this)">❤️ <span>45</span> लाइक्स</button>
+          <button class="action-btn">💬 12 कमेंट्स</button>
+          <button class="action-btn">🔄 शेयर</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="shoppingMart" class="shop-grid">
+      <div class="product-card">
+        <div class="product-img">🎧</div>
+        <div class="product-title">Wireless Headphones (Bass+)</div>
+        <div class="product-price">₹1,499</div>
+        <button class="buy-btn" onclick="buyProduct('Wireless Headphones')">🛍️ अभी खरीदें</button>
+      </div>
+      <div class="product-card">
+        <div class="product-img">👟</div>
+        <div class="product-title">Sports Sneakers v2</div>
+        <div class="product-price">₹2,499</div>
+        <button class="buy-btn" onclick="buyProduct('Sports Sneakers')">🛍️ अभी खरीदें</button>
+      </div>
+      <div class="product-card">
+        <div class="product-img">⌚</div>
+        <div class="product-title">Smart Watch (AMOLED)</div>
+        <div class="product-price">₹3,199</div>
+        <button class="buy-btn" onclick="buyProduct('Smart Watch')">🛍️ अभी खरीदें</button>
+      </div>
+      <div class="product-card">
+        <div class="product-img">📱</div>
+        <div class="product-title">Premium Phone Case</div>
+        <div class="product-price">₹399</div>
+        <button class="buy-btn" onclick="buyProduct('Premium Phone Case')">🛍️ अभी खरीदें</button>
+      </div>
+    </div>
+
+  </main>
+
+  <aside class="right-sidebar">
+    <div class="sidebar-title">
+      <span>ऑनलाइन दोस्त</span>
+      <span style="color: #2ecc71; font-size: 0.85rem;">● 4 एक्टिव</span>
+    </div>
+    <ul class="online-list">
+      <li class="online-user"><div class="avatar" style="width:32px; height:32px; font-size:0.9rem;">स</div> सोनू कुमार <div class="status-dot"></div></li>
+      <li class="online-user"><div class="avatar" style="width:32px; height:32px; font-size:0.9rem;">व</div> विकास सिंह <div class="status-dot"></div></li>
+      <li class="online-user"><div class="avatar" style="width:32px; height:32px; font-size:0.9rem;">क</div> कविता राय <div class="status-dot"></div></li>
+      <li class="online-user"><div class="avatar" style="width:32px; height:32px; font-size:0.9rem;">अ</div> आलोक यादव <div class="status-dot"></div></li>
+    </ul>
+  </aside>
+
+</div>
+
+<nav class="bottom-nav">
+  <button class="bottom-item active" id="mHome" onclick="switchMainTab('social')">🏠</button>
+  <button class="bottom-item" id="mShop" onclick="switchMainTab('shop')">🛒</button>
+  <button class="bottom-item">➕</button>
+  <button class="bottom-item">💬</button>
+</nav>
+
+<script>
+  // Tab Switching Logic (Social vs Shop)
+  function switchMainTab(target) {
+    const socialFeed = document.getElementById('socialFeed');
+    const shoppingMart = document.getElementById('shoppingMart');
+    const createPostBox = document.getElementById('createPostBox');
+    
+    const socialBtns = [document.getElementById('socialTabBtn'), document.getElementById('mHome')];
+    const shopBtns = [document.getElementById('shopTabBtn'), document.getElementById('mShop')];
+    
+    if(target === 'social') {
+      socialFeed.style.display = 'flex';
+      createPostBox.style.display = 'block';
+      shoppingMart.style.style = 'none'; // reset grid display fallback
+      shoppingMart.setAttribute("style", "display: none;");
+      
+      socialBtns.forEach(btn => btn?.classList.add('active'));
+      shopBtns.forEach(btn => btn?.classList.remove('active'));
+    } else {
+      socialFeed.style.display = 'none';
+      createPostBox.style.display = 'none';
+      shoppingMart.setAttribute("style", "display: grid;");
+      
+      shopBtns.forEach(btn => btn?.classList.add('active'));
+      socialBtns.forEach(btn => btn?.classList.remove('active'));
+    }
+  }
+
+  // Like Button Interaction
+  function toggleLike(btn) {
+    let likeSpan = btn.querySelector('span');
+    let currentLikes = parseInt(likeSpan.textContent);
+    
+    if(btn.style.color === 'red') {
+      btn.style.color = 'var(--text-muted)';
+      likeSpan.textContent = currentLikes - 1;
+    } else {
+      btn.style.color = 'red';
+      likeSpan.textContent = currentLikes + 1;
+    }
+  }
+
+  // Create Dynamic New Post
+  function addNewPost() {
+    const text = document.getElementById('postInput').value.trim();
+    if(!text) { alert('पहले कुछ लिखिए भाई!'); return; }
+    
+    const feed = document.getElementById('socialFeed');
+    const newPostHtml = `
+      <div class="post-card">
+        <div class="post-header">
+          <div class="avatar" style="background: var(--primary); color: white;">A</div>
+          <div class="user-info">
+            <div class="username">अवनीश यादव (You)</div>
+            <div class="time">अभी-अभी</div>
+          </div>
+        </div>
+        <div class="post-content">${text}</div>
+        <div class="post-actions">
+          <button class="action-btn" onclick="toggleLike(this)">❤️ <span>0</span> लाइक्स</button>
+          <button class="action-btn">💬 0 कमेंट्स</button>
+          <button class="action-btn">🔄 शेयर</button>
+        </div>
+      </div>
+    `;
+    
+    feed.insertAdjacentHTML('afterbegin', newPostHtml);
+    document.getElementById('postInput').value = '';
+    alert('आपका पोस्ट फीड पर शेयर हो गया है!');
+  }
+
+  // Buy Button Toast Demo
+  function buyProduct(name) {
+    alert(`🎉 ${name} ऑर्डर करने के लिए धन्यवाद! चेकआउट प्रोसेस शुरू हो रहा है...`);
+  }
+</script>
+</body>
+</html>
